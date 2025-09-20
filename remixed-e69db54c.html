@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>麻豆監理站 - 多語言語音播放系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .language-selector {
+            margin-bottom: 30px;
+        }
+
+        .language-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .language-tab {
+            padding: 12px 20px;
+            border: none;
+            background: #f8f9fa;
+            color: #495057;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .language-tab:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .language-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .questions-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .question-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease;
+        }
+
+        .question-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .question-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .question-text {
+            font-size: 16px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .question-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .control-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .play-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .play-btn:hover {
+            background: #218838;
+        }
+
+        .pause-btn {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .pause-btn:hover {
+            background: #e0a800;
+        }
+
+        .stop-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .stop-btn:hover {
+            background: #c82333;
+        }
+
+        .status {
+            font-size: 12px;
+            color: #6c757d;
+            margin-left: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6c757d;
+        }
+
+        .status-indicator.playing {
+            background: #28a745;
+            animation: pulse 1s infinite;
+        }
+
+        .status-indicator.paused {
+            background: #ffc107;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .global-controls {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .global-btn {
+            padding: 12px 25px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .stop-all-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .stop-all-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.3em;
+                text-align: center;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .language-tabs {
+                justify-content: center;
+            }
+            
+            .language-tab {
+                font-size: 12px;
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 麻豆監理站 🗣️ 多語言語音播放系統</h1>
+            <p>與外籍人士溝通的便利工具</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="language-selector">
+                <div class="language-tabs">
+                    <button class="language-tab active" data-lang="id">🇮🇩 印尼語</button>
+                    <button class="language-tab" data-lang="ph">🇵🇭 菲律賓語</button>
+                    <button class="language-tab" data-lang="th">🇹🇭 泰語</button>
+                    <button class="language-tab" data-lang="vn">🇻🇳 越南語</button>
+                </div>
+            </div>
+
+            <div class="questions-container" id="questionsContainer">
+                <!-- Questions will be loaded here -->
+            </div>
+
+            <div class="global-controls">
+                <button class="global-btn stop-all-btn" onclick="stopAllAudio()">⏹️ 停止所有播放</button>
+                <button class="global-btn" onclick="testAudioFiles()" style="background: #17a2b8; color: white; margin-left: 10px;">🔍 檢測音檔</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 語音文本數據
+        const languageData = {
+            id: { // 印尼語
+                name: '印尼語',
+                questions: [
+                    '請您出示身份證件。',
+                    '請問您需要什麼幫助？',
+                    '請在這裡簽名。',
+                    '請稍等一下，我為您處理。',
+                    '謝謝您的配合，祝您有美好的一天。'
+                ]
+            },
+            ph: { // 菲律賓語
+                name: '菲律賓語',
+                questions: [
+                    '請您出示身份證件。',
+                    '請問您需要什麼幫助？',
+                    '請在這裡簽名。',
+                    '請稍等一下，我為您處理。',
+                    '謝謝您的配合，祝您有美好的一天。'
+                ]
+            },
+            th: { // 泰語
+                name: '泰語',
+                questions: [
+                    '請您出示身份證件。',
+                    '請問您需要什麼幫助？',
+                    '請在這裡簽名。',
+                    '請稍等一下，我為您處理。',
+                    '謝謝您的配合，祝您有美好的一天。'
+                ]
+            },
+            vn: { // 越南語
+                name: '越南語',
+                questions: [
+                    '請您出示身份證件。',
+                    '請問您需要什麼幫助？',
+                    '請在這裡簽名。',
+                    '請稍等一下，我為您處理。',
+                    '謝謝您的配合，祝您有美好的一天。'
+                ]
+            }
+        };
+
+        let currentLanguage = 'id';
+        let audioElements = {};
+        let currentPlayingAudio = null;
+
+        // 初始化系統
+        function initSystem() {
+            loadQuestions(currentLanguage);
+            setupLanguageTabs();
+        }
+
+        // 設置語言選項卡
+        function setupLanguageTabs() {
+            const tabs = document.querySelectorAll('.language-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const lang = tab.dataset.lang;
+                    switchLanguage(lang);
+                    
+                    // 更新活動狀態
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                });
+            });
+        }
+
+        // 切換語言
+        function switchLanguage(lang) {
+            stopAllAudio();
+            currentLanguage = lang;
+            loadQuestions(lang);
+        }
+
+        // 載入問題
+        function loadQuestions(lang) {
+            const container = document.getElementById('questionsContainer');
+            const data = languageData[lang];
+            
+            container.innerHTML = '';
+            
+            data.questions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-item';
+                questionDiv.innerHTML = `
+                    <div class="question-text">${question}</div>
+                    <div class="question-controls">
+                        <button class="control-btn play-btn" onclick="playAudio(${index})">▶️ 播放</button>
+                        <button class="control-btn pause-btn" onclick="pauseAudio(${index})">⏸️ 暫停</button>
+                        <button class="control-btn stop-btn" onclick="stopAudio(${index})">⏹️ 停止</button>
+                        <div class="status" id="status-${index}">
+                            <div class="status-indicator" id="indicator-${index}"></div>
+                            <span id="status-text-${index}">待播放</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(questionDiv);
+            });
+        }
+
+        // 播放音頻
+        function playAudio(index) {
+            const question = languageData[currentLanguage].questions[index];
+            
+            // 停止其他正在播放的音頻
+            if (currentPlayingAudio && !currentPlayingAudio.paused) {
+                currentPlayingAudio.pause();
+                updateStatus(currentPlayingAudio.dataset.index, 'paused', '已暫停');
+            }
+
+            // 創建或獲取音頻元素
+            const audioKey = `${currentLanguage}-${index}`;
+            if (!audioElements[audioKey]) {
+                audioElements[audioKey] = createAudioElement(question, index);
+            }
+
+            const audio = audioElements[audioKey];
+            audio.dataset.index = index;
+            currentPlayingAudio = audio;
+            
+            audio.play().then(() => {
+                updateStatus(index, 'playing', '播放中');
+            }).catch(err => {
+                console.error('播放失败:', err);
+                updateStatus(index, 'error', '播放失敗');
+                // 由於瀏覽器限制，顯示提示
+                alert('由於瀏覽器安全限制，請先錄製語音文件。目前顯示的是模擬播放狀態。');
+                updateStatus(index, 'playing', '模擬播放中');
+            });
+        }
+
+        // 暫停音頻
+        function pauseAudio(index) {
+            const audioKey = `${currentLanguage}-${index}`;
+            const audio = audioElements[audioKey];
+            
+            if (audio && !audio.paused) {
+                audio.pause();
+                updateStatus(index, 'paused', '已暫停');
+            }
+        }
+
+        // 停止音頻
+        function stopAudio(index) {
+            const audioKey = `${currentLanguage}-${index}`;
+            const audio = audioElements[audioKey];
+            
+            if (audio) {
+                audio.pause();
+                audio.currentTime = 0;
+                updateStatus(index, 'stopped', '已停止');
+            }
+        }
+
+        // 停止所有音頻
+        function stopAllAudio() {
+            Object.values(audioElements).forEach((audio, index) => {
+                if (audio) {
+                    audio.pause();
+                    audio.currentTime = 0;
+                }
+            });
+            
+            // 重置所有狀態
+            for (let i = 0; i < 5; i++) {
+                updateStatus(i, 'stopped', '已停止');
+            }
+            
+            currentPlayingAudio = null;
+        }
+
+        // 創建音頻元素
+        function createAudioElement(text, index) {
+            const audio = new Audio();
+            
+            // 設置音頻來源 - 使用簡化的命名格式
+            audio.src = `audio/${currentLanguage}_${index + 1}.mp3`;
+            
+            // 設置事件監聽器
+            audio.addEventListener('ended', () => {
+                updateStatus(index, 'ended', '播放完畢');
+                currentPlayingAudio = null;
+            });
+
+            audio.addEventListener('error', (e) => {
+                console.error(`音檔載入失敗: ${audio.src}`);
+                updateStatus(index, 'error', '音檔不存在');
+                alert(`找不到音檔: ${currentLanguage}_${index + 1}.mp3\n請確認檔案是否放在 audio 文件夾內`);
+            });
+
+            audio.addEventListener('loadstart', () => {
+                console.log(`開始載入: ${audio.src}`);
+            });
+
+            audio.addEventListener('canplay', () => {
+                console.log(`音檔載入成功: ${audio.src}`);
+            });
+            
+            return audio;
+        }
+
+        // 更新狀態顯示
+        function updateStatus(index, status, text) {
+            const indicator = document.getElementById(`indicator-${index}`);
+            const statusText = document.getElementById(`status-text-${index}`);
+            
+            if (indicator && statusText) {
+                // 重置所有狀態類
+                indicator.className = 'status-indicator';
+                
+                // 添加對應狀態類
+                if (status === 'playing') {
+                    indicator.classList.add('playing');
+                } else if (status === 'paused') {
+                    indicator.classList.add('paused');
+                }
+                
+                statusText.textContent = text;
+            }
+        }
+
+        // 系統初始化
+        document.addEventListener('DOMContentLoaded', initSystem);
+
+        // 測試音檔是否存在
+        function testAudioFiles() {
+            const results = [];
+            const totalFiles = 5;
+            let checkedFiles = 0;
+            
+            console.log(`開始檢測 ${currentLanguage} 語言的音檔...`);
+            
+            for (let i = 1; i <= totalFiles; i++) {
+                const testAudio = new Audio();
+                const fileName = `audio/${currentLanguage}_${i}.mp3`;
+                
+                testAudio.addEventListener('canplay', function() {
+                    results.push(`✅ ${fileName} - 正常`);
+                    checkedFiles++;
+                    if (checkedFiles === totalFiles) {
+                        showTestResults(results);
+                    }
+                });
+                
+                testAudio.addEventListener('error', function() {
+                    results.push(`❌ ${fileName} - 找不到檔案`);
+                    checkedFiles++;
+                    if (checkedFiles === totalFiles) {
+                        showTestResults(results);
+                    }
+                });
+                
+                testAudio.src = fileName;
+            }
+        }
+        
+        function showTestResults(results) {
+            const lang = languageData[currentLanguage].name;
+            let message = `${lang} 音檔檢測結果:\n\n`;
+            results.forEach(result => {
+                message += result + '\n';
+            });
+            message += '\n如有❌標示，請檢查檔案是否正確放置在 audio 文件夾中。';
+            alert(message);
+        }
+    </script>
+</body>
+</html>
